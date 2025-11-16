@@ -1,0 +1,500 @@
+// ApologyGenerator.js
+// A single-file React component by Krishna for Akansha (with love!)
+
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import Confetti from 'react-confetti';
+
+// --- Data Constants ---
+
+const STICKERS = {
+  rose: '🌹',
+  cupcake: '🧁',
+  teddy: '🧸',
+  ring: '💍', // A little extra one ;)
+};
+
+const APOLOGIES = {
+  sincere: [
+    'I messed up. I\'m really sorry. I miss our small laughs.',
+    'I should’ve listened better. Can we please start again?',
+    'My bad, really. I value you more than being right. Forgive me?',
+  ],
+  funny: [
+    'If apologies were WiFi, I\'d give you unlimited data. Sorry!',
+    'I owe you free momos for life for this. Pakka promise. Sorry na!',
+    'My brain went on vacation without me. Please forgive this idiot?',
+  ],
+  romantic: [
+    'Every smile I had today was because I was thinking of you. I hate that I messed up.',
+    'If apologies were songs, this one would be on loop just for you. I\'m so sorry.',
+    'My world is just... better with you in it. I\'m sorry for being a dumbo.',
+  ],
+};
+
+const JOKES = [
+  'P.S. Are you a parking ticket? \'Cause you\'ve got FINE written all over you.',
+  'P.S. I\'m not a photographer, but I can picture us together... (smiling again, hopefully?)',
+  'P.S. If you were a vegetable, you\'d be a "cute-cumber". Okay I\'ll stop.',
+];
+
+// --- Main Component ---
+
+export default function ApologyGenerator() {
+  // --- State ---
+  const [herName, setHerName] = useState('Akansha');
+  const [myName, setMyName] = useState('Krishna');
+  const [tone, setTone] = useState('sincere'); // 'sincere', 'funny', 'romantic'
+  const [sticker, setSticker] = useState(STICKERS.rose);
+  const [customMessage, setCustomMessage] = useState('');
+  
+  // This is the single source of truth for the preview
+  const [generatedMessage, setGeneratedMessage] = useState(APOLOGIES.sincere[0]);
+
+  const [isCelebrating, setIsCelebrating] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  // State for react-confetti
+  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
+
+  // --- Effects ---
+
+  // Get window size for Confetti
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    };
+    window.addEventListener('resize', handleResize);
+    handleResize();
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Reset "Copied!" text after a moment
+  useEffect(() => {
+    if (copied) {
+      const timer = setTimeout(() => setCopied(false), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [copied]);
+
+  // --- Logic Handlers ---
+
+  // Handle typing in the custom message box
+  const handleCustomMessageChange = (e) => {
+    setCustomMessage(e.target.value);
+    setGeneratedMessage(e.target.value);
+  };
+
+  // Handle clicking a "quick apology"
+  const selectQuickApology = (text) => {
+    setCustomMessage(''); // Clear custom text
+    setGeneratedMessage(text);
+  };
+
+  // Handle adding a joke
+  const addJoke = (joke) => {
+    // If user was writing a custom message, append to that.
+    // Otherwise, append to the selected quick apology.
+    const baseMessage = customMessage || generatedMessage;
+    const newMessage = baseMessage + '\n\n' + joke;
+    
+    setCustomMessage(newMessage); // Update custom message to reflect new total
+    setGeneratedMessage(newMessage);
+  };
+
+  // Handle "Celebrate" button
+  const handleCelebrate = () => {
+    setIsCelebrating(true);
+    // Automatically turn off confetti after it finishes
+    setTimeout(() => setIsCelebrating(false), 5000); 
+  };
+
+  // --- Download .html Handler ---
+
+  const generateHtmlContent = () => {
+    // This creates a self-contained HTML file with inline CSS
+    // to preserve the cute style without any external files.
+    const messageHtml = generatedMessage.replace(/\n/g, '<br>');
+    
+    return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Note for ${herName}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #fde6f0 0%, #e0f0ff 100%);
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      box-sizing: border-box;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: fadeIn 1s ease-out;
+    }
+    .sticker {
+      font-size: 80px;
+      line-height: 1;
+      animation: bounce 1.5s ease-in-out infinite;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #333;
+      margin: 20px 0 10px;
+    }
+    p {
+      font-size: 18px;
+      color: #555;
+      line-height: 1.7;
+      margin: 20px 0;
+      white-space: pre-wrap;
+    }
+    .footer {
+      font-size: 16px;
+      font-weight: 600;
+      color: #c4c4c4;
+      margin-top: 30px;
+    }
+    .heart {
+      color: #ff4d6d;
+      font-size: 18px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="sticker">${sticker}</div>
+    <h1>For my dearest, ${herName}</h1>
+    <p>${messageHtml}</p>
+    <div class="footer">Made with <span class="heart">❤️</span> by ${myName}</div>
+  </div>
+</body>
+</html>
+    `;
+  };
+
+  const handleDownload = () => {
+    const htmlContent = generateHtmlContent();
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const href = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = `For_${herName}.html`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(href);
+  };
+
+  // --- Copy to Clipboard Handler ---
+
+  const handleCopy = () => {
+    const fullMessage = `For ${herName},\n\n${generatedMessage}\n\nMade with ❤️ by ${myName}`;
+    navigator.clipboard.writeText(fullMessage);
+    setCopied(true);
+  };
+
+
+  // --- Render ---
+
+  return (
+    <>
+      {/* Confetti Overlay */}
+      {isCelebrating && (
+        <Confetti
+          width={windowSize.width}
+          height={windowSize.height}
+          recycle={false}
+          numberOfPieces={400}
+          gravity={0.1}
+          onConfettiComplete={() => setIsCelebrating(false)}
+          className="!fixed z-50"
+        />
+      )}
+
+      {/* Main Page Container */}
+      <div className="flex items-center justify-center min-h-screen w-full bg-gradient-to-br from-pink-100 via-blue-100 to-pink-200 p-4 md:p-8 font-sans">
+        
+        {/* Main Card */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
+          className="relative w-full max-w-5xl bg-white/70 backdrop-blur-xl rounded-3xl shadow-2xl shadow-pink-200/50 p-6 md:p-10 border border-white/50"
+        >
+          {/* Header */}
+          <div className="text-center mb-8">
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-800">
+              Makeup Mission
+            </h1>
+            <p className="text-xl text-pink-500 font-semibold">
+              — For Akansha 💗 —
+            </p>
+          </div>
+
+          {/* Layout Grid: Controls (left) | Preview (right) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
+
+            {/* --- Column 1: Controls --- */}
+            <div className="flex flex-col space-y-6">
+
+              {/* Names */}
+              <div className="grid grid-cols-2 gap-4">
+                <Input label="Her Name" value={herName} onChange={setHerName} />
+                <Input label="Your Name (That's me!)" value={myName} onChange={setMyName} />
+              </div>
+
+              {/* Tone Selector */}
+              <div>
+                <ControlHeader>1. Select the vibe</ControlHeader>
+                <div className="flex flex-wrap gap-2">
+                  {Object.keys(APOLOGIES).map((t) => (
+                    <SelectorButton
+                      key={t}
+                      onClick={() => {
+                        setTone(t);
+                        selectQuickApology(APOLOGIES[t][0]); // Set first apology of new tone
+                      }}
+                      isActive={tone === t}
+                    >
+                      {t.charAt(0).toUpperCase() + t.slice(1)}
+                    </SelectorButton>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sticker Selector */}
+              <div>
+                <ControlHeader>2. Pick a cute sticker</ControlHeader>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(STICKERS).map(([key, emoji]) => (
+                    <SelectorButton
+                      key={key}
+                      onClick={() => setSticker(emoji)}
+                      isActive={sticker === emoji}
+                      className="text-2xl px-5 py-2"
+                    >
+                      {emoji}
+                    </SelectorButton>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Quick Apology Lines */}
+              <div>
+                <ControlHeader>3. Choose a quick line (or write your own!)</ControlHeader>
+                <div className="flex flex-col space-y-2">
+                  {APOLOGIES[tone].map((line) => (
+                    <motion.button
+                      key={line}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => selectQuickApology(line)}
+                      className={`w-full text-left p-3 rounded-lg text-sm
+                        ${generatedMessage === line && !customMessage 
+                          ? 'bg-pink-100 text-pink-700 font-semibold border border-pink-300' 
+                          : 'bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200'
+                        } transition-all`}
+                    >
+                      "{line}"
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+              
+              {/* Custom Message */}
+              <div>
+                <textarea
+                  value={customMessage}
+                  onChange={handleCustomMessageChange}
+                  placeholder="Or write your masterpiece from the heart... (This will override the choices above)"
+                  className="w-full h-24 p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-400 focus:border-pink-400 outline-none transition-all resize-none"
+                />
+              </div>
+
+              {/* Add a Joke */}
+              <div>
+                <ControlHeader>4. Need a smile? (Optional)</ControlHeader>
+                <div className="flex flex-wrap gap-2">
+                  {JOKES.map((joke) => (
+                    <ActionButton
+                      key={joke}
+                      onClick={() => addJoke(joke)}
+                      className="bg-blue-100 text-blue-700 hover:bg-blue-200 text-xs"
+                    >
+                      Add joke
+                    </ActionButton>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* --- Column 2: Preview & Actions --- */}
+            <div className="flex flex-col space-y-6 lg:sticky lg:top-8 h-full">
+
+              <ControlHeader>Live Preview</ControlHeader>
+              
+              {/* Preview Card */}
+              <motion.div
+                whileHover={{ scale: 1.01, boxShadow: '0 10px 20px rgba(236, 72, 153, 0.2)' }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                className="w-full min-h-[300px] flex-grow flex flex-col text-center p-8 bg-gradient-to-br from-pink-50 to-blue-50 rounded-2xl shadow-lg border border-white"
+              >
+                {/* Sticker */}
+                <AnimatePresence mode="popLayout">
+                  <motion.div
+                    key={sticker}
+                    initial={{ scale: 0, rotate: -180, opacity: 0 }}
+                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                    exit={{ scale: 0, rotate: 180, opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                    className="text-7xl mb-4"
+                  >
+                    {sticker}
+                  </motion.div>
+                </AnimatePresence>
+                
+                {/* Message */}
+                <h2 className="text-2xl font-bold text-gray-700 mb-4">
+                  For my dearest, {herName}
+                </h2>
+                
+                <p className="text-gray-600 text-base leading-relaxed whitespace-pre-wrap flex-grow">
+                  {generatedMessage || "I'm sorry... (Write something nice!)"}
+                </p>
+
+                {/* Footer */}
+                <p className="text-gray-400 text-sm font-semibold mt-6">
+                  Made with <span className="text-pink-500 text-lg">❤️</span> by {myName}
+                </p>
+              </motion.div>
+              
+              {/* Action Buttons */}
+              <div className="grid grid-cols-2 gap-4">
+                <ActionButton
+                  onClick={handleCopy}
+                  className="bg-gray-700 text-white hover:bg-gray-800 relative"
+                >
+                  <AnimatePresence>
+                    {copied && (
+                      <motion.span
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="absolute inset-0 flex items-center justify-center bg-green-500 rounded-lg"
+                      >
+                        Copied!
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                  {!copied && 'Copy Message'}
+                </ActionButton>
+                
+                <ActionButton
+                  onClick={handleDownload}
+                  className="bg-blue-500 text-white hover:bg-blue-600"
+                >
+                  Download .html
+                </ActionButton>
+              </div>
+
+              {/* Celebrate Button */}
+              <ActionButton
+                onClick={handleCelebrate}
+                className="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white hover:from-pink-600 hover:to-rose-600 shadow-lg !text-xl !py-4"
+              >
+                Celebrate 🎉
+              </ActionButton>
+
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </>
+  );
+}
+
+
+// --- Helper Sub-Components ---
+// Keeping these in the same file as requested.
+
+// A styled header for control sections
+const ControlHeader = ({ children }) => (
+  <h3 className="text-lg font-semibold text-gray-700 mb-3 border-b border-gray-200 pb-2">
+    {children}
+  </h3>
+);
+
+// A styled text input
+const Input = ({ label, value, onChange }) => (
+  <div>
+    <label className="block text-sm font-medium text-gray-600 mb-1">
+      {label}
+    </label>
+    <input
+      type="text"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-400 focus:border-pink-400 outline-none transition-all"
+    />
+  </div>
+);
+
+// A reusable button for Tone & Sticker selection
+const SelectorButton = ({ onClick, isActive, children, className = '' }) => (
+  <motion.button
+    whileHover={{ scale: 1.05 }}
+    whileTap={{ scale: 0.95 }}
+    onClick={onClick}
+    className={`px-4 py-2 rounded-full font-medium text-sm transition-all border
+      ${isActive
+        ? 'bg-pink-500 text-white border-pink-500 shadow-md'
+        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+      }
+      ${className}
+    `}
+  >
+    {children}
+  </motion.button>
+);
+
+// A reusable button for main actions
+const ActionButton = ({ onClick, children, className = '' }) => (
+  <motion.button
+    whileHover={{ scale: 1.03, y: -2 }}
+    whileTap={{ scale: 0.98, y: 0 }}
+    transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+    onClick={onClick}
+    className={`w-full px-5 py-3 rounded-lg font-semibold shadow-sm transition-all
+      ${className}
+    `}
+  >
+    {children}
+  </motion.button>
+);
